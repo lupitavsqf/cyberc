@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equestrian Arena Designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sand: #d4b896;
+  --sand-dark: #b8976e;
+  --fence: #8b6340;
+  --fence-dark: #6b4a28;
+  --cream: #fef9f0;
+  --brown: #6b4226;
+  --brown-dark: #4a2d16;
+  --gold: #f4c430;
+  --gold-bright: #ffd700;
+  --gold-dark: #daa520;
+  --gold-dim: rgba(244,196,48,0.3);
+  --green: #4a8b6f;
+  --shadow: rgba(74,45,22,0.5);
+  --path-blue: #3498db;
+  --cone-col: #e67e22;
+  --pole-col: #9b59b6;
+  --stop-col: #27ae60;
+  --bg-darkest: #1a0f0f;
+  --bg-dark: #2d1b1e;
+  --bg-medium: #3f2832;
+  --panel-dark: #4a2f38;
+  --border-wine: #8b4a5e;
+  --accent-red: #c85a54;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Zilla Slab', serif;
+  color: var(--cream);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at top, rgba(74,45,22,0.3) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom, rgba(30,18,8,0.5) 0%, transparent 50%),
+    linear-gradient(135deg, var(--bg-darkest) 0%, var(--bg-medium) 50%, var(--bg-dark) 100%);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(139,74,94,0.05) 0px, transparent 1px, transparent 20px),
+    repeating-linear-gradient(90deg, rgba(139,74,94,0.05) 0px, transparent 1px, transparent 20px);
+  pointer-events: none;
+  z-index: 0;
+}
+body > * { position: relative; z-index: 1; }
+
+/* ===== HEADER ===== */
+header {
+  width: 100%;
+  text-align: center;
+  padding: 18px 10px 14px;
+  background: linear-gradient(180deg, rgba(74,45,22,0.5) 0%, transparent 100%);
+  border-bottom: 2px solid var(--gold);
+  position: relative;
+  margin-bottom: 4px;
+}
+header::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 50%;
+  transform: translateX(-50%);
+  width: 40%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+  box-shadow: 0 0 10px rgba(244,196,48,0.5);
+}
+header h1 {
+  font-family: 'Zilla Slab', serif;
+  font-size: clamp(1.4rem, 2.8vw, 2.2rem);
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5), 0 0 30px rgba(244,196,48,0.3);
+  filter: drop-shadow(0 0 8px rgba(244,196,48,0.3));
+}
+header p {
+  font-style: italic;
+  color: var(--sand);
+  font-size: 0.85rem;
+  opacity: 0.75;
+  margin-top: 4px;
+  letter-spacing: 0.05em;
+}
+
+/* ===== MAIN LAYOUT ===== */
+.main {
+  display: grid;
+  grid-template-columns: 200px 600px;
+  gap: 12px;
+  width: max-content;
+  margin: 0 auto;
+  align-items: start;
+  padding: 12px 10px 16px;
+}
+
+.sidebar-left { display: flex; flex-direction: column; gap: 10px; }
+.canvases-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+/* ===== PANELS ===== */
+.panel {
+  background: linear-gradient(135deg, rgba(61,36,21,0.97) 0%, rgba(46,26,10,0.97) 100%);
+  border: 2px solid var(--border-wine);
+  border-radius: 10px;
+  padding: 12px 11px;
+  box-shadow:
+    0 6px 12px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(244,196,48,0.12),
+    inset 0 -1px 0 rgba(0,0,0,0.3);
+  position: relative;
+  overflow: hidden;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: repeating-linear-gradient(
+    45deg, transparent, transparent 10px,
+    rgba(139,99,64,0.025) 10px, rgba(139,99,64,0.025) 20px
+  );
+  pointer-events: none;
+}
+
+.panel-title {
+  font-family: 'Zilla Slab', serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  border-bottom: 1px solid var(--gold-dim);
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+/* ===== BUTTONS ===== */
+.tool-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  border: 2px solid var(--border-wine);
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--panel-dark) 0%, var(--bg-medium) 100%);
+  color: var(--cream);
+  font-family: 'Zilla Slab', serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 100%;
+  text-align: left;
+  margin-bottom: 6px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(139,99,64,0.15);
+}
+.tool-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(244,196,48,0.08), transparent);
+  transition: left 0.5s;
+}
+.tool-btn:hover::before { left: 100%; }
+.tool-btn:last-child { margin-bottom: 0; }
+.tool-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.4), 0 0 12px rgba(244,196,48,0.25);
+}
+.tool-btn.active {
+  background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 50%, var(--gold-dark) 100%);
+  border-color: var(--gold-dark);
+  color: var(--bg-darkest);
+  font-weight: 700;
+  box-shadow: 0 4px 8px rgba(244,196,48,0.35), inset 0 2px 4px rgba(255,255,255,0.15), inset 0 -2px 4px rgba(0,0,0,0.2);
+}
+.tool-btn.active:hover { color: var(--bg-darkest); transform: translateY(-1px); }
+.tool-btn.danger {
+  border-color: #7b2a2a;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3), 0 0 8px rgba(200,90,84,0.15);
+}
+.tool-btn.danger:hover { border-color: var(--accent-red); color: var(--accent-red); box-shadow: 0 4px 8px rgba(0,0,0,0.4), 0 0 16px rgba(200,90,84,0.35); }
+.btn-icon { font-size: 0.95rem; flex-shrink: 0; }
+
+/* ===== STATUS BAR ===== */
+.status-bar {
+  background: linear-gradient(135deg, rgba(61,36,21,0.95) 0%, rgba(46,26,10,0.95) 100%);
+  border: 2px solid var(--border-wine);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.82rem;
+  color: var(--sand);
+  font-style: italic;
+  text-align: center;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.4), inset 0 1px 0 rgba(244,196,48,0.12);
+}
+.status-bar strong { color: var(--gold-bright); font-style: normal; text-shadow: 0 0 8px rgba(244,196,48,0.35); }
+
+/* ===== CANVAS FRAME ===== */
+.canvas-frame {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 3px solid #5a3825;
+  outline: 2px solid var(--border-wine);
+  outline-offset: -1px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.65), 0 0 20px rgba(139,99,64,0.2);
+  transition: box-shadow 0.3s;
+}
+.canvas-frame:hover {
+  box-shadow: 0 10px 24px rgba(0,0,0,0.75), 0 0 28px rgba(244,196,48,0.2);
+}
+.canvas-label {
+  position: absolute;
+  top: 8px; left: 10px;
+  font-family: 'Zilla Slab', serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold-bright);
+  background: linear-gradient(135deg, rgba(26,15,8,0.95), rgba(46,26,10,0.95));
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(166,124,82,0.45);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.5), inset 0 1px 0 rgba(244,196,48,0.15);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  pointer-events: none;
+  z-index: 5;
+}
+canvas { display: block; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐴 Equestrian Arena Designer</h1>
+  <p>Top-down layout editor</p>
+</header>
+
+<div class="main">
+
+  <!-- LEFT SIDEBAR: Tools, Actions, Legend -->
+  <div class="sidebar-left">
+
+    <div class="panel">
+      <div class="panel-title">Tools</div>
+      <button class="tool-btn active" id="btn-draw"  onclick="setMode('draw')"><span class="btn-icon">✏️</span>Draw Path</button>
+      <button class="tool-btn"        id="btn-cone"  onclick="setMode('cone')"><span class="btn-icon">🔶</span>Add Cone</button>
+      <button class="tool-btn"        id="btn-pole"  onclick="setMode('pole')"><span class="btn-icon">🟣</span>Add Pole</button>
+      <button class="tool-btn"        id="btn-stop"  onclick="setMode('stop')"><span class="btn-icon">🟢</span>Pause Zone</button>
+      <button class="tool-btn"        id="btn-erase" onclick="setMode('erase')"><span class="btn-icon">🗑️</span>Erase</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Actions</div>
+      <button class="tool-btn" onclick="undoPoint()"><span class="btn-icon">⌫</span>Undo Point</button>
+      <button class="tool-btn danger" onclick="resetArena()"><span class="btn-icon">↺</span>Reset</button>
+      <button class="tool-btn danger" onclick="clearPath()"><span class="btn-icon">〰</span>Clear Path</button>
+    </div>
+
+  </div>
+
+  <!-- CENTRE: Status bar + Arena canvas -->
+  <div class="canvases-col">
+
+    <div class="status-bar" id="statusBar">
+      ✏️ <strong>Draw Mode</strong> — Click to place path points; they connect automatically
+    </div>
+
+    <div class="canvas-frame" id="arenaFrame">
+      <div class="canvas-label">📐 Top-Down Arena</div>
+      <canvas id="arenaCanvas"></canvas>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// CANVAS SETUP
+// ─────────────────────────────────────────────────────────────
+const arenaCanvas = document.getElementById('arenaCanvas');
+const ac = arenaCanvas.getContext('2d');
+
+let AW, AH;
+
+function resizeCanvases() {
+  AW = 600;
+  AH = Math.round(AW * 0.45);
+  arenaCanvas.width  = AW;
+  arenaCanvas.height = AH;
+  redrawArena();
+}
+
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
+let mode = 'draw';
+let pathPoints = [];               // waypoints — clicked points, connected by a smooth curve
+let cones = [], poles = [], stopCircles = [];
+
+const STOP_R = 28;
+
+// Path edit
+let selectedHandle = -1, draggingHandle = false;
+let handleMoved = false;           // distinguishes a click on a handle from a drag
+let previewPos = null;             // cursor position for the "next segment" preview line
+
+// Pole rotation
+let rotatingPoleIdx = -1;
+
+// ─────────────────────────────────────────────────────────────
+// ARENA DRAWING
+// ─────────────────────────────────────────────────────────────
+function drawArena() {
+  const W = AW, H = AH;
+
+  const sg = ac.createRadialGradient(W/2, H/2, 10, W/2, H/2, Math.max(W,H)*0.72);
+  sg.addColorStop(0,   '#dbbf98');
+  sg.addColorStop(0.5, '#c9a97a');
+  sg.addColorStop(1,   '#b48a58');
+  ac.fillStyle = sg;
+  ac.fillRect(0, 0, W, H);
+
+  ac.save();
+  ac.globalAlpha = 0.09;
+  ac.strokeStyle = '#8b6340';
+  ac.lineWidth = 1;
+  for (let x = 35; x < W; x += 35) { ac.beginPath(); ac.moveTo(x,0); ac.lineTo(x,H); ac.stroke(); }
+  for (let y = 35; y < H; y += 35) { ac.beginPath(); ac.moveTo(0,y); ac.lineTo(W,y); ac.stroke(); }
+  ac.restore();
+
+  ac.save();
+  ac.strokeStyle = '#9b7040';
+  ac.lineWidth = 2;
+  ac.setLineDash([10,6]);
+  ac.globalAlpha = 0.5;
+  ac.strokeRect(16, 16, W-32, H-32);
+  ac.setLineDash([]);
+  ac.restore();
+
+  const letters = [
+    { l:'A', x:W/2,    y:20      },
+    { l:'C', x:W/2,    y:H-20    },
+    { l:'B', x:W-20,   y:H/2     },
+    { l:'E', x:20,     y:H/2     },
+    { l:'K', x:20,     y:20      },
+    { l:'M', x:W-20,   y:20      },
+    { l:'F', x:20,     y:H-20    },
+    { l:'H', x:W-20,   y:H-20    },
+  ];
+  ac.save();
+  ac.font = 'bold 9px Zilla Slab, serif';
+  ac.textAlign = 'center';
+  ac.textBaseline = 'middle';
+  letters.forEach(({l, x, y}) => {
+    ac.fillStyle = 'rgba(255,255,255,0.55)';
+    ac.fillRect(x-8, y-7, 16, 13);
+    ac.fillStyle = '#5a3010';
+    ac.fillText(l, x, y);
+  });
+  ac.restore();
+
+  drawFence(W, H);
+}
+
+function drawFence(W, H) {
+  ac.save();
+  ac.fillStyle = '#3a1e08';
+  ac.fillRect(0, 0, W, 6);
+  ac.fillRect(0, H-6, W, 6);
+  ac.fillRect(0, 0, 6, H);
+  ac.fillRect(W-6, 0, 6, H);
+
+  ac.fillStyle = '#8b6340';
+  ac.fillRect(0, 0, W, 4);
+  ac.fillRect(0, H-4, W, 4);
+  ac.fillRect(0, 0, 4, H);
+  ac.fillRect(W-4, 0, 4, H);
+
+  ac.fillStyle = '#7a5430';
+  ac.fillRect(0, 7, W, 2);
+  ac.fillRect(0, H-9, W, 2);
+  ac.fillRect(7, 0, 2, H);
+  ac.fillRect(W-9, 0, 2, H);
+
+  ac.fillStyle = '#5a3a18';
+  for (let x = 0; x < W; x += 24) {
+    ac.fillRect(x, 0, 3, 9); ac.fillRect(x, H-9, 3, 9);
+  }
+  for (let y = 0; y < H; y += 24) {
+    ac.fillRect(0, y, 9, 3); ac.fillRect(W-9, y, 9, 3);
+  }
+  ac.restore();
+}
+
+// ─────────────────────────────────────────────────────────────
+// PATH DRAWING (waypoint based)
+// ─────────────────────────────────────────────────────────────
+
+// Catmull-Rom interpolation between p1 and p2
+function catmull(p0, p1, p2, p3, t) {
+  const t2 = t * t, t3 = t2 * t;
+  return {
+    x: 0.5 * ((2*p1.x) + (-p0.x + p2.x)*t + (2*p0.x - 5*p1.x + 4*p2.x - p3.x)*t2 + (-p0.x + 3*p1.x - 3*p2.x + p3.x)*t3),
+    y: 0.5 * ((2*p1.y) + (-p0.y + p2.y)*t + (2*p0.y - 5*p1.y + 4*p2.y - p3.y)*t2 + (-p0.y + 3*p1.y - 3*p2.y + p3.y)*t3),
+  };
+}
+
+// Dense polyline sampled along the smooth curve through all waypoints
+function getSmoothedPath() {
+  const pts = pathPoints;
+  if (pts.length < 2) return pts.slice();
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i-1)];
+    const p1 = pts[i];
+    const p2 = pts[i+1];
+    const p3 = pts[Math.min(pts.length-1, i+2)];
+    const segs = Math.max(8, Math.round(dist2(p1, p2) / 6));
+    for (let t = 0; t < segs; t++) out.push(catmull(p0, p1, p2, p3, t / segs));
+  }
+  out.push(pts[pts.length-1]);
+  return out;
+}
+
+function strokePolyline(ctx, pts) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.stroke();
+}
+
+function drawPath() {
+  const curve = getSmoothedPath();
+
+  // Preview line from the last waypoint to the cursor
+  if (mode === 'draw' && previewPos && pathPoints.length > 0 && !draggingHandle) {
+    const last = pathPoints[pathPoints.length - 1];
+    ac.save();
+    ac.strokeStyle = 'rgba(46,134,193,0.5)';
+    ac.lineWidth = 2;
+    ac.setLineDash([6, 6]);
+    ac.beginPath(); ac.moveTo(last.x, last.y); ac.lineTo(previewPos.x, previewPos.y); ac.stroke();
+    ac.setLineDash([]);
+    ac.restore();
+  }
+
+  if (curve.length >= 2) {
+    ac.save();
+    ac.globalAlpha = 0.12;
+    ac.strokeStyle = '#000';
+    ac.lineWidth = 10;
+    ac.lineCap = 'round'; ac.lineJoin = 'round';
+    strokePolyline(ac, curve);
+    ac.restore();
+
+    ac.save();
+    ac.strokeStyle = '#2e86c1';
+    ac.lineWidth = 3.5;
+    ac.lineCap = 'round'; ac.lineJoin = 'round';
+    ac.globalAlpha = 0.88;
+    strokePolyline(ac, curve);
+    ac.restore();
+
+    // Direction arrows along the curve
+    if (curve.length > 10) {
+      const step = Math.max(4, Math.floor(curve.length / 7));
+      for (let i = step; i < curve.length - 3; i += step) {
+        const a = curve[i], b = curve[Math.min(i+4, curve.length-1)];
+        const ang = Math.atan2(b.y-a.y, b.x-a.x);
+        const mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+        ac.save(); ac.translate(mx, my); ac.rotate(ang);
+        ac.beginPath(); ac.moveTo(0,0); ac.lineTo(-7,-3.5); ac.lineTo(-7,3.5); ac.closePath();
+        ac.fillStyle = 'rgba(255,255,255,0.55)'; ac.fill();
+        ac.restore();
+      }
+    }
+  }
+
+  // Numbered waypoint handles (every clicked point is editable)
+  pathPoints.forEach((p, i) => {
+    const isSel = i === selectedHandle;
+    const isStart = i === 0;
+    const r = isSel ? 9 : 7;
+    ac.save();
+    ac.beginPath();
+    ac.arc(p.x, p.y, r, 0, Math.PI*2);
+    ac.fillStyle = isSel ? '#f1c40f' : isStart ? '#27ae60' : 'rgba(52,152,219,0.9)';
+    ac.fill();
+    ac.strokeStyle = 'rgba(255,255,255,0.85)'; ac.lineWidth = 1.5; ac.stroke();
+    ac.fillStyle = '#fff';
+    ac.font = 'bold 8px Zilla Slab, serif';
+    ac.textAlign = 'center'; ac.textBaseline = 'middle';
+    ac.fillText(String(i + 1), p.x, p.y + 0.5);
+    ac.restore();
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// OBSTACLES
+// ─────────────────────────────────────────────────────────────
+function drawCone2D(x, y) {
+  ac.save();
+  ac.translate(x, y);
+  ac.beginPath(); ac.ellipse(1, 3, 8, 4.5, 0, 0, Math.PI*2);
+  ac.fillStyle = 'rgba(0,0,0,0.22)'; ac.fill();
+  ac.beginPath(); ac.moveTo(-8,6); ac.lineTo(8,6); ac.lineTo(3.5,-1); ac.lineTo(-3.5,-1); ac.closePath();
+  ac.fillStyle = '#e67e22'; ac.fill(); ac.strokeStyle = '#c25a05'; ac.lineWidth = 1; ac.stroke();
+  ac.beginPath(); ac.moveTo(-3,-1); ac.lineTo(3,-1); ac.lineTo(0.5,-12); ac.lineTo(-0.5,-12); ac.closePath();
+  ac.fillStyle = '#e67e22'; ac.fill();
+  ac.beginPath(); ac.moveTo(-2.5, 1.5); ac.lineTo(2.5, 1.5);
+  ac.strokeStyle = '#fff'; ac.lineWidth = 1.5; ac.stroke();
+  ac.restore();
+}
+
+function drawPole2D(x, y, angle) {
+  const POLE_LEN = 44;
+  ac.save();
+  ac.translate(x, y);
+  ac.rotate(angle);
+
+  ac.save(); ac.translate(2, 3);
+  ac.beginPath(); ac.rect(-POLE_LEN, -4, POLE_LEN*2, 8);
+  ac.fillStyle = 'rgba(0,0,0,0.25)'; ac.fill();
+  ac.restore();
+
+  const stripes = 6;
+  const segW = (POLE_LEN * 2) / stripes;
+  for (let i = 0; i < stripes; i++) {
+    ac.fillStyle = i % 2 === 0 ? '#9b59b6' : '#dde3e5';
+    ac.fillRect(-POLE_LEN + i * segW, -4, segW, 8);
+  }
+
+  ac.strokeStyle = '#5b2c6f';
+  ac.lineWidth = 1.5;
+  ac.strokeRect(-POLE_LEN, -4, POLE_LEN * 2, 8);
+
+  ac.beginPath(); ac.arc(-POLE_LEN, 0, 4, 0, Math.PI * 2);
+  ac.fillStyle = '#7d3c98'; ac.fill();
+  ac.beginPath(); ac.arc(POLE_LEN, 0, 4, 0, Math.PI * 2);
+  ac.fillStyle = '#7d3c98'; ac.fill();
+
+  ac.beginPath(); ac.arc(0, 0, 4, 0, Math.PI * 2);
+  ac.fillStyle = '#fff';
+  ac.fill();
+  ac.strokeStyle = '#5b2c6f'; ac.lineWidth = 1; ac.stroke();
+
+  // Rotation handle
+  const hx = POLE_LEN + 14;
+  ac.setLineDash([3, 3]);
+  ac.beginPath(); ac.moveTo(POLE_LEN, 0); ac.lineTo(hx, 0);
+  ac.strokeStyle = 'rgba(212,160,23,0.6)'; ac.lineWidth = 1; ac.stroke();
+  ac.setLineDash([]);
+  ac.beginPath(); ac.arc(hx, 0, 6, 0, Math.PI * 2);
+  ac.fillStyle = '#d4a017'; ac.fill();
+  ac.strokeStyle = '#8a6010'; ac.lineWidth = 1.5; ac.stroke();
+  ac.beginPath();
+  ac.arc(hx, 0, 3.5, -Math.PI * 0.6, Math.PI * 0.6);
+  ac.strokeStyle = '#fff'; ac.lineWidth = 1.2; ac.stroke();
+  ac.beginPath();
+  ac.moveTo(hx + 2.5, 2.2);
+  ac.lineTo(hx + 4.2, 3.8);
+  ac.lineTo(hx + 1.2, 4.5);
+  ac.fillStyle = '#fff'; ac.fill();
+
+  ac.restore();
+}
+
+function drawStop2D(x, y) {
+  ac.save(); ac.translate(x, y);
+  const g = ac.createRadialGradient(0,0,8,0,0,STOP_R+8);
+  g.addColorStop(0,'rgba(39,174,96,0.28)'); g.addColorStop(1,'rgba(39,174,96,0)');
+  ac.beginPath(); ac.arc(0,0,STOP_R+8,0,Math.PI*2); ac.fillStyle=g; ac.fill();
+  ac.beginPath(); ac.arc(0,0,STOP_R,0,Math.PI*2);
+  ac.fillStyle='rgba(39,174,96,0.14)'; ac.fill();
+  ac.strokeStyle='#27ae60'; ac.lineWidth=2; ac.setLineDash([4,4]); ac.stroke(); ac.setLineDash([]);
+  ac.fillStyle='#27ae60'; ac.font='bold 8px Zilla Slab, serif';
+  ac.textAlign='center'; ac.textBaseline='middle';
+  ac.fillText('STOP 3s',0,0);
+  ac.restore();
+}
+
+// ─────────────────────────────────────────────────────────────
+// FULL REDRAW
+// ─────────────────────────────────────────────────────────────
+function redrawArena() {
+  if (!AW || !AH) return;   // canvas not sized yet
+  ac.clearRect(0, 0, AW, AH);
+  drawArena();
+  drawPath();
+  stopCircles.forEach(c => drawStop2D(c.x, c.y));
+  cones.forEach(c => drawCone2D(c.x, c.y));
+  poles.forEach(p => drawPole2D(p.x, p.y, p.angle || 0));
+}
+
+// ─────────────────────────────────────────────────────────────
+// CANVAS INTERACTION
+// ─────────────────────────────────────────────────────────────
+function getPos(e) {
+  const rect = arenaCanvas.getBoundingClientRect();
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const cy = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (cx - rect.left) * (AW / rect.width),
+    y: (cy - rect.top)  * (AH / rect.height)
+  };
+}
+
+arenaCanvas.addEventListener('mousedown',  onDown);
+arenaCanvas.addEventListener('mousemove',  onMove);
+arenaCanvas.addEventListener('mouseup',    onUp);
+arenaCanvas.addEventListener('touchstart', e => { e.preventDefault(); onDown(e); }, { passive: false });
+arenaCanvas.addEventListener('touchmove',  e => { e.preventDefault(); onMove(e); }, { passive: false });
+arenaCanvas.addEventListener('touchend',   e => { e.preventDefault(); onUp(e);   }, { passive: false });
+
+function poleHandlePos(pole) {
+  const POLE_LEN = 44, HANDLE_OFFSET = 14;
+  const d = POLE_LEN + HANDLE_OFFSET;
+  return {
+    x: pole.x + Math.cos(pole.angle) * d,
+    y: pole.y + Math.sin(pole.angle) * d,
+  };
+}
+
+function hitWaypoint(pos) {
+  for (let i = pathPoints.length - 1; i >= 0; i--) {
+    if (dist2(pathPoints[i], pos) < 11) return i;
+  }
+  return -1;
+}
+
+function onDown(e) {
+  const pos = getPos(e);
+
+  for (let i = 0; i < poles.length; i++) {
+    const h = poleHandlePos(poles[i]);
+    if (dist2(h, pos) < 10) {
+      rotatingPoleIdx = i;
+      return;
+    }
+  }
+
+  if (mode === 'draw') {
+    const hit = hitWaypoint(pos);
+    if (hit >= 0) {
+      // Grab an existing point to drag it
+      selectedHandle = hit; draggingHandle = true; handleMoved = false;
+      redrawArena();
+      return;
+    }
+    // Place a new waypoint
+    pathPoints.push(pos);
+    redrawArena();
+    updateDrawStatus();
+  } else if (mode === 'cone')  { cones.push({ x: pos.x, y: pos.y }); redrawArena(); }
+  else if (mode === 'pole')  {
+    let poleAngle = Math.PI / 4;
+    const curve = getSmoothedPath();
+    if (curve.length > 1) {
+      let minD = Infinity, bestSeg = 0;
+      for (let i = 0; i < curve.length - 1; i++) {
+        const d = distToSeg(pos, curve[i], curve[i+1]);
+        if (d < minD) { minD = d; bestSeg = i; }
+      }
+      const a = curve[bestSeg], b = curve[bestSeg+1];
+      poleAngle = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
+    }
+    poles.push({ x: pos.x, y: pos.y, angle: poleAngle });
+    redrawArena();
+  }
+  else if (mode === 'stop')  { stopCircles.push({ x: pos.x, y: pos.y }); redrawArena(); }
+  else if (mode === 'erase') { eraseAt(pos); }
+}
+
+function onMove(e) {
+  const pos = getPos(e);
+
+  if (rotatingPoleIdx >= 0) {
+    const pole = poles[rotatingPoleIdx];
+    pole.angle = Math.atan2(pos.y - pole.y, pos.x - pole.x);
+    redrawArena();
+    return;
+  }
+
+  if (draggingHandle && selectedHandle >= 0) {
+    pathPoints[selectedHandle] = { x: pos.x, y: pos.y };
+    handleMoved = true;
+    redrawArena();
+    return;
+  }
+
+  // Live preview of the next segment while in draw mode
+  if (mode === 'draw' && pathPoints.length > 0) {
+    previewPos = pos;
+    redrawArena();
+  }
+}
+
+function onUp(e) {
+  if (e && e.type === 'touchend') previewPos = null;
+  if (rotatingPoleIdx >= 0) { rotatingPoleIdx = -1; redrawArena(); return; }
+  if (draggingHandle) {
+    draggingHandle = false; selectedHandle = -1;
+    redrawArena();
+  } else if (e && e.type === 'touchend') {
+    redrawArena();
+  }
+}
+
+// Double-click a waypoint to delete it
+arenaCanvas.addEventListener('dblclick', e => {
+  if (mode !== 'draw') return;
+  const pos = getPos(e);
+  const hit = hitWaypoint(pos);
+  if (hit >= 0) {
+    pathPoints.splice(hit, 1);
+    selectedHandle = -1; draggingHandle = false;
+    redrawArena();
+    updateDrawStatus();
+  }
+});
+
+arenaCanvas.addEventListener('mouseleave', () => {
+  previewPos = null;
+  redrawArena();
+});
+
+function undoPoint() {
+  if (pathPoints.length === 0) return;
+  pathPoints.pop();
+  selectedHandle = -1; draggingHandle = false;
+  redrawArena();
+  updateDrawStatus();
+}
+
+function updateDrawStatus() {
+  if (mode !== 'draw') return;
+  const n = pathPoints.length;
+  const bar = document.getElementById('statusBar');
+  if (n === 0) {
+    bar.innerHTML = '✏️ <strong>Draw Mode</strong> — Click to place your first path point.';
+  } else if (n === 1) {
+    bar.innerHTML = '✏️ <strong>1 point placed</strong> — Click to add the next point and form the path.';
+  } else {
+    bar.innerHTML = `✏️ <strong>${n} points</strong> — Click to add more · drag a point to move it · double-click a point to delete.`;
+  }
+}
+
+function eraseAt(pos) {
+  const R = 20;
+  cones       = cones.filter(c => dist2(c, pos) > R);
+  poles       = poles.filter(p => dist2(p, pos) > R);
+  stopCircles = stopCircles.filter(s => dist2(s, pos) > R + 10);
+  redrawArena();
+}
+
+// ─────────────────────────────────────────────────────────────
+// CONTROLS
+// ─────────────────────────────────────────────────────────────
+function setMode(m) {
+  mode = m;
+  ['draw','cone','pole','stop','erase'].forEach(id => {
+    document.getElementById('btn-'+id)?.classList.remove('active');
+  });
+  document.getElementById('btn-'+m)?.classList.add('active');
+  const msgs = {
+    draw:  '✏️ <strong>Draw Mode</strong> — Click to place points · drag to move · double-click to delete.',
+    cone:  '🔶 <strong>Cone Mode</strong> — Click to place a cone (obstacle to avoid).',
+    pole:  '🟣 <strong>Pole Mode</strong> — Click to place a ground pole. Drag the gold handle to rotate it.',
+    stop:  '🟢 <strong>Pause Zone</strong> — Click to place a stop-and-reward zone.',
+    erase: '🗑️ <strong>Erase Mode</strong> — Click on any item to remove it.',
+  };
+  document.getElementById('statusBar').innerHTML = msgs[m] || '';
+  if (m === 'draw' && pathPoints.length > 0) updateDrawStatus();
+  previewPos = null;
+  arenaCanvas.style.cursor = m === 'erase' ? 'not-allowed' : m === 'draw' ? 'crosshair' : 'copy';
+  redrawArena();
+}
+
+function resetArena() {
+  pathPoints = []; cones = []; poles = []; stopCircles = [];
+  draggingHandle = false; selectedHandle = -1; rotatingPoleIdx = -1; previewPos = null;
+  setMode('draw');
+  redrawArena();
+  document.getElementById('statusBar').innerHTML = '↺ <strong>Arena reset</strong> — Everything cleared. Click to start a new path!';
+}
+
+function clearPath() {
+  pathPoints = []; selectedHandle = -1; draggingHandle = false; previewPos = null;
+  redrawArena();
+  document.getElementById('statusBar').innerHTML = '✏️ <strong>Path cleared</strong> — Click to place your first point.';
+}
+
+// ─────────────────────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────────────────────
+function dist2(a, b) {
+  const dx = a.x-b.x, dy = a.y-b.y;
+  return Math.sqrt(dx*dx + dy*dy);
+}
+
+function distToSeg(p, a, b) {
+  const dx = b.x-a.x, dy = b.y-a.y;
+  const l2 = dx*dx + dy*dy;
+  if (l2 === 0) return dist2(p, a);
+  const t = Math.max(0, Math.min(1, ((p.x-a.x)*dx + (p.y-a.y)*dy) / l2));
+  return dist2(p, { x: a.x+t*dx, y: a.y+t*dy });
+}
+
+// ─────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────
+window.addEventListener('resize', resizeCanvases);
+requestAnimationFrame(resizeCanvases);
+setMode('draw');
+</script>
+</body>
+</html>
